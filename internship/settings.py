@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'fierceleap',
+    'dripform',
 ]
 
 MIDDLEWARE = [
@@ -144,6 +144,6 @@ EMAIL_HOST_PASSWORD = (
 DEFAULT_FROM_EMAIL = (
     os.environ.get('DEFAULT_FROM_EMAIL', '').strip()
     or EMAIL_HOST_USER
-    or 'noreply@fierceleap.com'
+    or 'noreply@dripform.com'
 )
 # ===============================

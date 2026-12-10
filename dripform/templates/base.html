@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/brand-mark.svg' %}">
+    <title>{% block title %}dripForm Technologies{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="header-content">
+            <a href="{% url 'index' %}#home" class="logo">
+                <svg class="logo-mark" viewBox="0 0 64 64" width="40" height="40" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="header-brand-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#4F46E5"/>
+                            <stop offset="100%" stop-color="#2563EB"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#header-brand-grad)"/>
+                    <path d="M22 19C22 19 30 29.5 30 36.5C30 40.9183 26.4183 44.5 22 44.5C17.5817 44.5 14 40.9183 14 36.5C14 29.5 22 19 22 19Z" fill="#A5B4FC"/>
+                    <path d="M35 20H50L48 25.5H41V30.5H47L45 36H41V45H35V20Z" fill="#FFFFFF"/>
+                </svg>
+                <span class="logo-text">dripForm <span class="logo-text-sub">Technologies</span></span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary">
+                <ul id="primary-nav-links" class="nav">
+                    <li>
+                        <a href="{% url 'index' %}#home" class="nav-link" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>Home</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'index' %}#about" class="nav-link">Partners</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'index' %}#internship" class="nav-link">Internships</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'index' %}#testimonials" class="nav-link">Testimonials</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'index' %}#newsletter" class="nav-link">Updates</a>
+                    </li>
+                    <li class="nav-item-mobile-only">
+                        <a href="{% url 'contact' %}" class="nav-link nav-link-mobile-cta" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Apply Now</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <a href="{% url 'contact' %}" class="contact-button" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>
+                    Apply Now
+                </a>
+
+                <button type="button" class="menu-button" aria-expanded="false" aria-controls="primary-nav-links" aria-label="Open navigation menu">
+                    <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                    <svg class="menu-icon menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    <span class="menu-button-label">Menu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-container">
+        <div class="footer">
+            <div class="footer-top">
+                <div class="comp-logo">
+                    <a class="logo-link" href="{% url 'index' %}#home">
+                        <svg class="logo-mark-sm" viewBox="0 0 64 64" width="36" height="36" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="footer-brand-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#4F46E5"/>
+                                    <stop offset="100%" stop-color="#2563EB"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="64" height="64" rx="16" fill="url(#footer-brand-grad)"/>
+                            <path d="M22 19C22 19 30 29.5 30 36.5C30 40.9183 26.4183 44.5 22 44.5C17.5817 44.5 14 40.9183 14 36.5C14 29.5 22 19 22 19Z" fill="#A5B4FC"/>
+                            <path d="M35 20H50L48 25.5H41V30.5H47L45 36H41V45H35V20Z" fill="#FFFFFF"/>
+                        </svg>
+                        <span>dripForm Technologies</span>
+                    </a>
+                </div>
+                <p class="filler-text">Seamless learning for brighter futures through structured remote internships and mentorship.</p>
+                <a class="footer-email-link" href="mailto:dripformtechnologies@gmail.com">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <span>dripformtechnologies@gmail.com</span>
+                </a>
+                <div class="social" aria-label="Social links">
+                    <a class="social-link" href="{% url 'index' %}#home" aria-label="dripForm on Instagram">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="17.5" cy="6.5" r="1"></circle>
+                        </svg>
+                    </a>
+                    <a class="social-link" href="{% url 'index' %}#home" aria-label="dripForm on LinkedIn">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"></path>
+                            <circle cx="4" cy="4" r="2"></circle>
+                        </svg>
+                    </a>
+                    <a class="social-link" href="{% url 'index' %}#home" aria-label="dripForm on GitHub">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.19-3.37-1.19-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-grid">
+                <div class="footer-grid-column">
+                    <h2 class="footer-grid-heading">Programs</h2>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'contact' %}?domain=web_development" class="footer-link">Web Development</a></li>
+                        <li><a href="{% url 'contact' %}?domain=data_analysis" class="footer-link">Data Analysis</a></li>
+                        <li><a href="{% url 'contact' %}?domain=python_programming" class="footer-link">Python Programming</a></li>
+                        <li><a href="{% url 'contact' %}?domain=cloud_computing" class="footer-link">Cloud Computing</a></li>
+                    </ul>
+                </div>
+                <div class="footer-grid-column">
+                    <h2 class="footer-grid-heading">Company</h2>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'index' %}#about" class="footer-link">Partners</a></li>
+                        <li><a href="{% url 'index' %}#internship" class="footer-link">All Tracks</a></li>
+                        <li><a href="{% url 'index' %}#testimonials" class="footer-link">Testimonials</a></li>
+                        <li><a href="{% url 'index' %}#newsletter" class="footer-link">Newsletter</a></li>
+                    </ul>
+                </div>
+                <div class="footer-grid-column">
+                    <h2 class="footer-grid-heading">Support</h2>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'contact' %}" class="footer-link">Apply Now</a></li>
+                        <li><a href="{% url 'index' %}#how-it-works" class="footer-link">How It Works</a></li>
+                        <li><a href="{% url 'contact' %}" class="footer-link">Offer Letter</a></li>
+                        <li><a href="mailto:dripformtechnologies@gmail.com" class="footer-link">Email Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-grid-column">
+                    <h2 class="footer-grid-heading">Legal</h2>
+                    <ul class="footer-links-list">
+                        <li><button type="button" class="footer-link footer-link-btn" data-dialog-open="terms-dialog">Terms of Service</button></li>
+                        <li><button type="button" class="footer-link footer-link-btn" data-dialog-open="privacy-dialog">Privacy Policy</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <span>© 2024 – Present dripForm Technologies. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <dialog id="terms-dialog" class="info-dialog" aria-labelledby="terms-dialog-title">
+        <div class="dialog-header">
+            <h2 id="terms-dialog-title">Terms of Service</h2>
+            <button type="button" class="dialog-close" data-dialog-close aria-label="Close Terms of Service">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p>dripForm Technologies provides remote educational internship tracks designed to help learners build practical engineering and analytical skills.</p>
+            <ul>
+                <li>Internship offer letters are issued for the selected track and duration (1 to 6 months) and begin on the first day of the next calendar month.</li>
+                <li>Internships are unpaid, conducted remotely, and require access to a personal computer and internet connection.</li>
+                <li>Issuance of an internship offer letter does not guarantee full-time employment, though strong performance may be considered for future roles.</li>
+            </ul>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" class="btn btn-primary" data-dialog-close>Got it</button>
+        </div>
+    </dialog>
+
+    <dialog id="privacy-dialog" class="info-dialog" aria-labelledby="privacy-dialog-title">
+        <div class="dialog-header">
+            <h2 id="privacy-dialog-title">Privacy Policy</h2>
+            <button type="button" class="dialog-close" data-dialog-close aria-label="Close Privacy Policy">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p>We respect your privacy and collect only the details needed to process your internship application and send your personalized offer letter.</p>
+            <ul>
+                <li>Your full name, email address, domain selection, and duration are used solely to generate and email your PDF offer letter.</li>
+                <li>We do not sell or share applicant email addresses with third-party marketers.</li>
+                <li>For questions or data removal requests, email <a href="mailto:dripformtechnologies@gmail.com">dripformtechnologies@gmail.com</a>.</li>
+            </ul>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" class="btn btn-primary" data-dialog-close>Close</button>
+        </div>
+    </dialog>
+
+    <script src="{% static 'script.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
