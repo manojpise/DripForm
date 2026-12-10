@@ -40,6 +40,15 @@ class HomePageTests(TestCase):
                 f'Missing static asset referenced in index.html: {rel_path}',
             )
 
+    def test_home_page_exposes_scrollspy_section_targets_and_metadata(self):
+        response = self.client.get(reverse('index'))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode('utf-8')
+        self.assertIn('<meta name="description"', html)
+        for section_id in ('home', 'internship', 'how-it-works', 'testimonials', 'newsletter'):
+            self.assertIn(f'data-section="{section_id}"', html)
+            self.assertIn(f'id="{section_id}"', html)
+
 
 @unittest.skipUnless(
     importlib.util.find_spec('whitenoise') is not None,

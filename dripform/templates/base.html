@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Apply for remote tech, data, cloud, mobile, and marketing internships at dripForm Technologies and receive your personalized PDF offer letter by email.">
+    <meta name="theme-color" content="#f4f3ef">
     <link rel="icon" type="image/svg+xml" href="{% static 'images/brand-mark.svg' %}">
     <title>{% block title %}dripForm Technologies{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,19 +52,19 @@
             <nav class="primary-nav" aria-label="Primary">
                 <ul id="primary-nav-links" class="nav">
                     <li>
-                        <a href="{% url 'index' %}#home" class="nav-link" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>Home</a>
+                        <a href="{% url 'index' %}#home" class="nav-link" data-section="home" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>Home</a>
                     </li>
                     <li>
-                        <a href="{% url 'index' %}#internship" class="nav-link">Tracks</a>
+                        <a href="{% url 'index' %}#internship" class="nav-link" data-section="internship">Tracks</a>
                     </li>
                     <li>
-                        <a href="{% url 'index' %}#how-it-works" class="nav-link">Process</a>
+                        <a href="{% url 'index' %}#how-it-works" class="nav-link" data-section="how-it-works">Process</a>
                     </li>
                     <li>
-                        <a href="{% url 'index' %}#testimonials" class="nav-link">Reviews</a>
+                        <a href="{% url 'index' %}#testimonials" class="nav-link" data-section="testimonials">Reviews</a>
                     </li>
                     <li>
-                        <a href="{% url 'index' %}#newsletter" class="nav-link">Updates</a>
+                        <a href="{% url 'index' %}#newsletter" class="nav-link" data-section="newsletter">Updates</a>
                     </li>
                     <li class="nav-item-mobile-only">
                         <a href="{% url 'contact' %}" class="nav-link nav-link-mobile-cta" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Apply Now</a>
