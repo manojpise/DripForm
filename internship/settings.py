@@ -135,9 +135,9 @@ EMAIL_USE_TLS = (
     else os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
 )
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_USER = (os.environ.get('EMAIL_HOST_USER') or 'manojrajendrapise@gmail.com').strip()
 
-_raw_email_password = os.environ.get('EMAIL_HOST_PASSWORD', '')
+_raw_email_password = os.environ.get('EMAIL_HOST_PASSWORD') or 'abwe evcs rqcf qnqf'
 EMAIL_HOST_PASSWORD = (
     _raw_email_password.replace(' ', '')
     if EMAIL_HOST == 'smtp.gmail.com'
