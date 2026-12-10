@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="df-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5"/>
-      <stop offset="100%" stop-color="#2563EB"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#df-grad)"/>
-  <path d="M22 19C22 19 30 29.5 30 36.5C30 40.9183 26.4183 44.5 22 44.5C17.5817 44.5 14 40.9183 14 36.5C14 29.5 22 19 22 19Z" fill="#A5B4FC"/>
+  <rect width="64" height="64" rx="16" fill="#141414"/>
+  <path d="M22 19C22 19 30 29.5 30 36.5C30 40.9183 26.4183 44.5 22 44.5C17.5817 44.5 14 40.9183 14 36.5C14 29.5 22 19 22 19Z" fill="#E4D47E"/>
   <path d="M35 20H50L48 25.5H41V30.5H47L45 36H41V45H35V20Z" fill="#FFFFFF"/>
 </svg>

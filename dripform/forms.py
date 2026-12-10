@@ -56,7 +56,7 @@ class ContactForm(forms.Form):
     )
 
     def clean_name(self):
-        name = self.cleaned_data['name'].strip()
+        name = ' '.join(self.cleaned_data['name'].split())
         if len(name) < 2:
             raise forms.ValidationError('Please enter your full name (at least 2 characters).')
         return name

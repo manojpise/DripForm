@@ -1,4 +1,51 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Announcement bar ticker rotation
+  const announcementEl = document.getElementById('announcement-message');
+  const prevBtn = document.getElementById('announcement-prev');
+  const nextBtn = document.getElementById('announcement-next');
+  const contactUrl = announcementEl?.querySelector('a')?.getAttribute('href') || '/contact/';
+
+  if (announcementEl && prevBtn && nextBtn) {
+    const messages = [
+      {
+        text: 'Remote Cohort Open — Get your personalized PDF offer letter.',
+        linkLabel: 'Apply now',
+        href: contactUrl,
+      },
+      {
+        text: '7 specialized tracks in web, data, cloud, mobile, and marketing.',
+        linkLabel: 'Explore tracks',
+        href: '/#internship',
+      },
+      {
+        text: 'Flexible 1 to 6 month remote schedules starting next month.',
+        linkLabel: 'Start application',
+        href: contactUrl,
+      },
+    ];
+    let currentIndex = 0;
+
+    const renderAnnouncement = () => {
+      const item = messages[currentIndex];
+      announcementEl.textContent = `${item.text} `;
+      const link = document.createElement('a');
+      link.className = 'announcement-link';
+      link.href = item.href;
+      link.textContent = item.linkLabel;
+      announcementEl.appendChild(link);
+    };
+
+    prevBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + messages.length) % messages.length;
+      renderAnnouncement();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % messages.length;
+      renderAnnouncement();
+    });
+  }
+
   // Mobile navigation toggle
   const menuButton = document.querySelector('.menu-button');
   const navList = document.getElementById('primary-nav-links');
@@ -91,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       newsStatus.classList.remove('is-error');
       newsEmail.setAttribute('aria-invalid', 'false');
-      newsStatus.textContent = `Subscribed! Updates will be sent to ${email}.`;
+      newsStatus.textContent = `Thanks! Updates will be sent to ${email}.`;
       newsForm.reset();
     });
   }

@@ -123,9 +123,6 @@ def _build_offer_pdf(
     duration_months: int,
 ) -> bytes:
     duration_label = _format_duration_label(duration_months)
-    images_dir = settings.BASE_DIR / 'dripform' / 'static' / 'images'
-    logo_path = images_dir / 'tezoraa.jpg'
-    footer_image_path = images_dir / 'footer_image.jpg'
 
     buffer = BytesIO()
     p = canvas.Canvas(buffer, pagesize=letter)
@@ -133,25 +130,32 @@ def _build_offer_pdf(
     margin_x = inch
     max_text_width = page_width - (2 * margin_x)
 
-    if logo_path.is_file():
-        try:
-            p.drawImage(str(logo_path), margin_x, 9.6 * inch, width=1.0 * inch, height=1.0 * inch, preserveAspectRatio=True)
-        except Exception:
-            p.setFont('Helvetica-Bold', 14)
-            p.drawString(margin_x, 10.1 * inch, 'dripForm Technologies')
-    else:
-        p.setFont('Helvetica-Bold', 14)
-        p.drawString(margin_x, 10.1 * inch, 'dripForm Technologies')
-
+    # Vector dripForm Technologies brand badge (replaces legacy third-party stock JPEGs)
+    p.setFillColorRGB(0.08, 0.08, 0.08)
+    p.roundRect(margin_x, 9.75 * inch, 0.52 * inch, 0.52 * inch, 8, fill=1, stroke=0)
+    p.setFillColorRGB(0.89, 0.83, 0.49)
+    p.circle(margin_x + 0.17 * inch, 9.98 * inch, 0.075 * inch, fill=1, stroke=0)
+    p.setFillColorRGB(1, 1, 1)
     p.setFont('Helvetica-Bold', 16)
-    p.drawString(2.25 * inch, 10.05 * inch, 'INTERNSHIP OFFER LETTER')
+    p.drawString(margin_x + 0.28 * inch, 9.93 * inch, 'F')
 
-    p.setStrokeColorRGB(0.85, 0.87, 0.92)
-    p.line(margin_x, 9.45 * inch, page_width - margin_x, 9.45 * inch)
+    p.setFillColorRGB(0.08, 0.08, 0.08)
+    p.setFont('Helvetica-Bold', 14)
+    p.drawString(margin_x + 0.68 * inch, 10.05 * inch, 'dripForm Technologies')
+    p.setFillColorRGB(0.36, 0.36, 0.34)
+    p.setFont('Helvetica', 9)
+    p.drawString(margin_x + 0.68 * inch, 9.86 * inch, 'Remote Internship Program')
+
+    p.setFillColorRGB(0.08, 0.08, 0.08)
+    p.setFont('Helvetica-Bold', 14)
+    p.drawRightString(page_width - margin_x, 10.0 * inch, 'INTERNSHIP OFFER LETTER')
+
+    p.setStrokeColorRGB(0.85, 0.85, 0.82)
+    p.line(margin_x, 9.52 * inch, page_width - margin_x, 9.52 * inch)
 
     ref_prefix = (''.join(ch for ch in name if ch.isalnum())[:2] or 'DF').upper()
     paragraphs = [
-        f"Date: {today.strftime('%d/%m/%Y')} | ID: CS{today.strftime('%y%m%d')}{ref_prefix}",
+        f"Date: {today.strftime('%d/%m/%Y')} | ID: DF{today.strftime('%y%m%d')}{ref_prefix}",
         f"Dear {name},",
         (
             f"We are excited to extend an offer for the position of {selected_domain['title']} at dripForm Technologies. "
@@ -181,6 +185,7 @@ def _build_offer_pdf(
         "Warm regards,\ndripForm Technologies",
     ]
 
+    p.setFillColorRGB(0.08, 0.08, 0.08)
     p.setFont('Helvetica', 10)
     y_position = 9.1 * inch
     line_height = 14
@@ -190,30 +195,19 @@ def _build_offer_pdf(
         for sub_line in paragraph.split('\n'):
             wrapped_lines = simpleSplit(sub_line.strip(), 'Helvetica', 10, max_text_width) or ['']
             for line in wrapped_lines:
-                if y_position < 1.9 * inch:
+                if y_position < 1.55 * inch:
                     break
                 p.drawString(margin_x, y_position, line)
                 y_position -= line_height
         y_position -= paragraph_gap
 
-    p.setStrokeColorRGB(0.85, 0.87, 0.92)
-    p.line(margin_x, 1.65 * inch, page_width - margin_x, 1.65 * inch)
+    p.setStrokeColorRGB(0.85, 0.85, 0.82)
+    p.line(margin_x, 1.35 * inch, page_width - margin_x, 1.35 * inch)
 
-    if footer_image_path.is_file():
-        try:
-            p.drawImage(
-                str(footer_image_path),
-                margin_x,
-                0.5 * inch,
-                width=1.0 * inch,
-                height=1.0 * inch,
-                preserveAspectRatio=True,
-            )
-        except Exception:
-            pass
-
-    p.setFont('Helvetica', 10)
-    p.drawString(2.2 * inch, 0.95 * inch, 'dripForm Technologies - Shaping Future Leaders')
+    p.setFillColorRGB(0.36, 0.36, 0.34)
+    p.setFont('Helvetica', 9.5)
+    p.drawString(margin_x, 1.05 * inch, 'dripForm Technologies - Shaping Future Leaders')
+    p.drawRightString(page_width - margin_x, 1.05 * inch, 'dripformtechnologies@gmail.com')
 
     p.showPage()
     p.save()

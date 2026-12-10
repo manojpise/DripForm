@@ -29,6 +29,9 @@ if extra_origins := os.environ.get('CSRF_TRUSTED_ORIGINS', ''):
     CSRF_TRUSTED_ORIGINS.extend(o.strip() for o in extra_origins.split(',') if o.strip())
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+X_FRAME_OPTIONS = 'DENY'
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -113,7 +116,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 WHITENOISE_USE_FINDERS = True
-WHITENOISE_MAX_AGE = 86400
+WHITENOISE_MAX_AGE = 3600
 # ======================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
