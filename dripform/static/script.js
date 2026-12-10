@@ -82,6 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
+    let hasScrolledPastTop = window.scrollY >= 48;
+
     const resolveActiveSection = () => {
       if (lockedSectionId) return lockedSectionId;
 
@@ -94,12 +96,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (window.scrollY < 48) {
-        const hashId = window.location.hash.replace(/^#/, '');
-        if (hashId && sectionTargets.some((t) => t.id === hashId)) {
-          return hashId;
+        if (!hasScrolledPastTop) {
+          const hashId = window.location.hash.replace(/^#/, '');
+          if (hashId && sectionTargets.some((t) => t.id === hashId)) {
+            return hashId;
+          }
         }
         return sectionTargets[0].id;
       }
+
+      hasScrolledPastTop = true;
 
       const activationY = headerHeight + Math.min(200, window.innerHeight * 0.28);
       let activeId = sectionTargets[0].id;
@@ -126,6 +132,13 @@ document.addEventListener('DOMContentLoaded', () => {
       syncActiveNav();
     };
 
+    const cancelLockOnUserScroll = () => {
+      if (lockedSectionId) clearLock();
+    };
+
+    window.addEventListener('wheel', cancelLockOnUserScroll, { passive: true });
+    window.addEventListener('touchstart', cancelLockOnUserScroll, { passive: true });
+
     sectionTargets.forEach(({ id, link, el }) => {
       link.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -134,10 +147,15 @@ document.addEventListener('DOMContentLoaded', () => {
         setActiveNav(id);
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        el.scrollIntoView({
-          behavior: reduceMotion ? 'auto' : 'smooth',
-          block: 'start',
-        });
+        const behavior = reduceMotion ? 'auto' : 'smooth';
+        if (id === 'home') {
+          window.scrollTo({ top: 0, behavior });
+        } else {
+          el.scrollIntoView({
+            behavior,
+            block: 'start',
+          });
+        }
 
         if (window.location.hash !== `#${id}`) {
           history.pushState(null, '', `#${id}`);
