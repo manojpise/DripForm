@@ -91,10 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const doc = document.documentElement;
       const nearBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 36;
 
-      if (nearBottom) {
-        return sectionTargets[sectionTargets.length - 1].id;
-      }
-
       if (window.scrollY < 48) {
         if (!hasScrolledPastTop) {
           const hashId = window.location.hash.replace(/^#/, '');
@@ -106,6 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       hasScrolledPastTop = true;
+
+      if (nearBottom) {
+        return sectionTargets[sectionTargets.length - 1].id;
+      }
 
       const activationY = headerHeight + Math.min(200, window.innerHeight * 0.28);
       let activeId = sectionTargets[0].id;

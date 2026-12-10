@@ -34,7 +34,7 @@ class HomePageTests(TestCase):
         static_refs = set(re.findall(r'(?:href|src)="(/static/[^"]+)"', html))
         self.assertTrue(static_refs)
         for ref in static_refs:
-            rel_path = unquote(ref.removeprefix('/static/'))
+            rel_path = unquote(ref.removeprefix('/static/').split('?', 1)[0])
             self.assertIsNotNone(
                 finders.find(rel_path),
                 f'Missing static asset referenced in index.html: {rel_path}',
