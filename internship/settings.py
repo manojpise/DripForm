@@ -1,19 +1,34 @@
 """
 Django settings for internship project.
 """
-# force rebuild
 
-from pathlib import Path
+import importlib.util
 import os
-import dj_database_url
+from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-=cldztbc4jg&xl0!x673!*v2_=p$$eu)=7*f#d0#zs$44xx-h^'
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
 
-DEBUG = True
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-=cldztbc4jg&xl0!x673!*v2_=p$$eu)=7*f#d0#zs$44xx-h^',
+)
+
+DEBUG = os.environ.get(
+    'DJANGO_DEBUG',
+    'False' if IS_VERCEL else 'True',
+).lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.vercel.app']
+if extra_hosts := os.environ.get('DJANGO_ALLOWED_HOSTS', ''):
+    ALLOWED_HOSTS.extend(h.strip() for h in extra_hosts.split(',') if h.strip())
+
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+if extra_origins := os.environ.get('CSRF_TRUSTED_ORIGINS', ''):
+    CSRF_TRUSTED_ORIGINS.extend(o.strip() for o in extra_origins.split(',') if o.strip())
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -35,23 +50,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'internship.urls'
+if importlib.util.find_spec('whitenoise') is not None:
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
-# TEMPLATES = [
-#     {
-#         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-#         'DIRS': [BASE_DIR / 'templates'],
-#         'APP_DIRS': False,
-#         'OPTIONS': {
-#             'context_processors': [
-#                 'django.template.context_processors.debug',
-#                 'django.template.context_processors.request',
-#                 'django.contrib.auth.context_processors.auth',
-#                 'django.contrib.messages.context_processors.messages',
-#             ],
-#         },
-#     },
-# ]
+ROOT_URLCONF = 'internship.urls'
 
 TEMPLATES = [
     {
@@ -69,27 +71,31 @@ TEMPLATES = [
     },
 ]
 
-
-
-# WSGI_APPLICATION = 'internship.wsgi.app'
 WSGI_APPLICATION = 'internship.wsgi.application'
 
+# ============ DATABASE ============
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    import dj_database_url
 
-# ============ DATABASE (Vercel + Neon Integration) ============
-# DATABASES = {
-#     'default': dj_database_url.config(
-#         default=os.environ.get('DATABASE_URL'),
-#         conn_max_age=0,
-#         ssl_require=True,
-#     )
-# }
-DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-    )
-}
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0,
+            ssl_require=True,
+        )
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': Path('/tmp/db.sqlite3') if IS_VERCEL else (BASE_DIR / 'db.sqlite3'),
+        }
+    }
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
-# ==============================================================
+MESSAGE_STORAGE = 'django.contrib.messages.storage.cookie.CookieStorage'
+# ====================================
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -103,27 +109,41 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# STATIC_URL = '/static/'
-# STATICFILES_DIRS = [BASE_DIR / "static"]
-# STATIC_ROOT = BASE_DIR / "staticfiles_build" / "static"
-STATIC_URL = "/static/"
-
-STATICFILES_DIRS = [
-    BASE_DIR / "fierceleap" / "static",
-]
-
-STATIC_ROOT = BASE_DIR / "staticfiles"
-
+# ============ STATIC FILES ============
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_MAX_AGE = 86400
+# ======================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ============ EMAIL ============
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'manojrajendrinternshipse@gmail.com'
-EMAIL_HOST_PASSWORD = 'abwe evcs rqcf qnqf'  # Your Gmail App Password
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-# ===============================
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in ('1', 'true', 'yes')
+EMAIL_USE_TLS = (
+    False
+    if EMAIL_USE_SSL
+    else os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
+)
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
 
+_raw_email_password = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_HOST_PASSWORD = (
+    _raw_email_password.replace(' ', '')
+    if EMAIL_HOST == 'smtp.gmail.com'
+    else _raw_email_password
+)
+
+DEFAULT_FROM_EMAIL = (
+    os.environ.get('DEFAULT_FROM_EMAIL', '').strip()
+    or EMAIL_HOST_USER
+    or 'noreply@fierceleap.com'
+)
+# ===============================

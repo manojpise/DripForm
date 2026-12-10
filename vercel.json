@@ -1,8 +1,5 @@
 {
   "version": 2,
-
-  "buildCommand": "python manage.py collectstatic --noinput",
-
   "builds": [
     {
       "src": "api/wsgi.py",
@@ -10,32 +7,12 @@
       "config": {
         "maxLambdaSize": "50mb"
       }
-    },
-    {
-      "src": "static/**/*",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "staticfiles/**/*",
-      "use": "@vercel/static"
     }
   ],
-
   "routes": [
-    {
-      "src": "/static/(.*)",
-      "dest": "/staticfiles/$1"
-    },
     {
       "src": "/(.*)",
       "dest": "api/wsgi.py"
-    }
-  ],
-
-  "crons": [
-    {
-      "path": "/api/cron/send-emails/",
-      "schedule": "*/10 * * * *"
     }
   ]
 }

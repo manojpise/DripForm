@@ -1,184 +1,265 @@
-from django.shortcuts import render
-from django.http import HttpResponse
+import logging
+import smtplib
+from datetime import datetime
+from io import BytesIO
+
+from dateutil.relativedelta import relativedelta
+from django.conf import settings
+from django.contrib import messages
 from django.core.mail import EmailMessage
-from reportlab.pdfgen import canvas
+from django.shortcuts import render
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
-from io import BytesIO
-from datetime import datetime
-from dateutil.relativedelta import relativedelta
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfgen import canvas
+
 from .forms import ContactForm
 
+logger = logging.getLogger(__name__)
+
+DOMAIN_DETAILS = {
+    'digital_marketing': {
+        'title': 'Digital Marketing Intern',
+        'responsibilities': (
+            'collaborating with the marketing team to devise innovative and data-driven social media strategies, '
+            'overseeing the implementation of email marketing campaigns, and providing regular performance reports. '
+            'You will also contribute to brainstorming creative content ideas for engagement across different platforms.'
+        ),
+    },
+    'web_development': {
+        'title': 'Web Development Intern',
+        'responsibilities': (
+            'working on the development and maintenance of user-friendly, visually appealing, and functional websites. '
+            'You will focus on optimizing websites for speed and performance, implementing responsive designs, '
+            'and collaborating with backend developers to ensure seamless integration of various systems.'
+        ),
+    },
+    'data_analysis': {
+        'title': 'Data Analysis Intern',
+        'responsibilities': (
+            'analyzing large and complex datasets to identify trends, patterns, and insights that can guide strategic decisions. '
+            'Your work will involve preparing detailed reports, creating interactive dashboards, and presenting findings '
+            'in a clear and compelling manner to stakeholders.'
+        ),
+    },
+}
 
 
 def index_view(request):
-    """
-    Renders the home page with index.html.
-    """
+    """Renders the home page with index.html."""
     return render(request, 'index.html')
 
+
+def _format_duration_label(months: int) -> str:
+    return '1 month' if months == 1 else f'{months} months'
+
+
+def _build_offer_email_body(
+    name: str,
+    selected_domain: dict,
+    today: datetime,
+    start_date_str: str,
+    end_date_str: str,
+    duration_months: int,
+) -> str:
+    duration_label = _format_duration_label(duration_months)
+    return (
+        f"Welcome to the FierceLeap Technologies Internship Program.\n\n"
+        f"Date: {today.strftime('%d %B %Y')}\n\n"
+        f"Congratulations, {name}!\n\n"
+        f"Dear {name},\n\n"
+        f"We are delighted to inform you that you have been selected for the {selected_domain['title']} position. "
+        "We were highly impressed by your qualifications and enthusiasm to learn during the selection process, "
+        "and we are excited to welcome you to our team.\n\n"
+        f"Your internship will commence on {start_date_str} and will continue until {end_date_str} "
+        f"({duration_label}).\n"
+        "This is an unpaid internship.\n"
+        "Your work will be conducted remotely.\n\n"
+        f"During your internship, your responsibilities will include {selected_domain['responsibilities']}\n"
+        "You will work under the supervision of FierceLeap Technologies, who will guide, mentor, "
+        "and support you throughout your internship.\n\n"
+        "Please note that this offer letter does not guarantee full-time employment with the company. "
+        "However, based on your performance, you may receive a pre-placement offer.\n\n"
+        "If you have any questions, feel free to contact us at FierceLeapTechnologies@gmail.com.\n\n"
+        "Sincerely,\n\n"
+        "FierceLeap Technologies\n"
+    )
+
+
+def _build_offer_pdf(
+    name: str,
+    selected_domain: dict,
+    today: datetime,
+    start_date_str: str,
+    end_date_str: str,
+    duration_months: int,
+) -> bytes:
+    duration_label = _format_duration_label(duration_months)
+    images_dir = settings.BASE_DIR / 'fierceleap' / 'static' / 'images'
+    logo_path = images_dir / 'tezoraa.jpg'
+    footer_image_path = images_dir / 'footer_image.jpg'
+
+    buffer = BytesIO()
+    p = canvas.Canvas(buffer, pagesize=letter)
+    page_width, _ = letter
+    margin_x = inch
+    max_text_width = page_width - (2 * margin_x)
+
+    if logo_path.is_file():
+        try:
+            p.drawImage(str(logo_path), margin_x, 9.6 * inch, width=1.0 * inch, height=1.0 * inch, preserveAspectRatio=True)
+        except Exception:
+            p.setFont('Helvetica-Bold', 14)
+            p.drawString(margin_x, 10.1 * inch, 'FierceLeap Technologies')
+    else:
+        p.setFont('Helvetica-Bold', 14)
+        p.drawString(margin_x, 10.1 * inch, 'FierceLeap Technologies')
+
+    p.setFont('Helvetica-Bold', 16)
+    p.drawString(2.25 * inch, 10.05 * inch, 'INTERNSHIP OFFER LETTER')
+
+    p.setStrokeColorRGB(0.85, 0.87, 0.92)
+    p.line(margin_x, 9.45 * inch, page_width - margin_x, 9.45 * inch)
+
+    ref_prefix = (''.join(ch for ch in name if ch.isalnum())[:2] or 'FL').upper()
+    paragraphs = [
+        f"Date: {today.strftime('%d/%m/%Y')} | ID: CS{today.strftime('%y%m%d')}{ref_prefix}",
+        f"Dear {name},",
+        (
+            f"We are excited to extend an offer for the position of {selected_domain['title']} at FierceLeap Technologies. "
+            "This internship is designed to provide you with an enriching and transformative experience that will help you "
+            "develop practical skills, build professional relationships, and advance your career aspirations."
+        ),
+        (
+            f"The internship will begin on {start_date_str} and conclude on {end_date_str}, "
+            f"spanning a duration of {duration_label}."
+        ),
+        'Key Responsibilities:',
+        selected_domain['responsibilities'][0].upper() + selected_domain['responsibilities'][1:],
+        (
+            "Throughout your internship, you will work closely with experienced mentors and team members who will guide you in "
+            "navigating the challenges and seizing the opportunities presented by your role. We aim to create an environment that "
+            "fosters collaboration, innovation, and continuous learning."
+        ),
+        (
+            "Please note that this is an unpaid internship, and your work will be conducted remotely. "
+            "It is essential that you have a laptop available for your daily tasks during the internship period."
+        ),
+        (
+            "This offer letter does not guarantee full-time employment with FierceLeap Technologies; however, exceptional "
+            "performance during your internship may result in a pre-placement offer for a future role within our organization."
+        ),
+        "We are delighted to have you on board and are confident that you will make the most of this opportunity.",
+        "Warm regards,\nFierceLeap Technologies",
+    ]
+
+    p.setFont('Helvetica', 10)
+    y_position = 9.1 * inch
+    line_height = 14
+    paragraph_gap = 8
+
+    for paragraph in paragraphs:
+        for sub_line in paragraph.split('\n'):
+            wrapped_lines = simpleSplit(sub_line.strip(), 'Helvetica', 10, max_text_width) or ['']
+            for line in wrapped_lines:
+                if y_position < 1.9 * inch:
+                    break
+                p.drawString(margin_x, y_position, line)
+                y_position -= line_height
+        y_position -= paragraph_gap
+
+    p.setStrokeColorRGB(0.85, 0.87, 0.92)
+    p.line(margin_x, 1.65 * inch, page_width - margin_x, 1.65 * inch)
+
+    if footer_image_path.is_file():
+        try:
+            p.drawImage(
+                str(footer_image_path),
+                margin_x,
+                0.5 * inch,
+                width=1.0 * inch,
+                height=1.0 * inch,
+                preserveAspectRatio=True,
+            )
+        except Exception:
+            pass
+
+    p.setFont('Helvetica', 10)
+    p.drawString(2.2 * inch, 0.95 * inch, 'FierceLeap Technologies - Shaping Future Leaders')
+
+    p.showPage()
+    p.save()
+    return buffer.getvalue()
+
+
+def _smtp_credentials_missing() -> bool:
+    return (
+        settings.EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
+        and (not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD)
+    )
 
 
 def contact_view(request):
     """
-    Handles the contact form submission, processes user data, generates a personalized internship offer letter as a PDF,
-    and emails it to the candidate with detailed content.
+    Handles the contact form submission, generates a personalized internship offer letter PDF,
+    and emails it to the candidate with graceful error handling.
     """
     if request.method == 'POST':
         form = ContactForm(request.POST)
         if form.is_valid():
-            # Retrieve form data
             name = form.cleaned_data['name']
             email = form.cleaned_data['email']
             domain = form.cleaned_data['domain']
+            duration_months = int(form.cleaned_data['duration'])
 
-            # Define domain-specific details
-            domain_details = {
-                'digital_marketing': {
-                    'title': 'Digital Marketing Intern',
-                    'responsibilities': (
-                        'collaborating with the marketing team to devise innovative and data-driven social media strategies, '
-                        'overseeing the implementation of email marketing campaigns, and providing regular performance reports. '
-                        'You will also contribute to brainstorming creative content ideas for engagement across different platforms.'
-                    ),
-                },
-                'web_development': {
-                    'title': 'Web Development Intern',
-                    'responsibilities': (
-                        'working on the development and maintenance of user-friendly, visually appealing, and functional websites. '
-                        'You will focus on optimizing websites for speed and performance, implementing responsive designs, '
-                        'and collaborating with backend developers to ensure seamless integration of various systems.'
-                    ),
-                },
-                'data_analysis': {
-                    'title': 'Data Analysis Intern',
-                    'responsibilities': (
-                        'analyzing large and complex datasets to identify trends, patterns, and insights that can guide strategic decisions. '
-                        'Your work will involve preparing detailed reports, creating interactive dashboards, and presenting findings '
-                        'in a clear and compelling manner to stakeholders.'
-                    ),
-                },
-            }
-            selected_domain = domain_details[domain]
+            selected_domain = DOMAIN_DETAILS[domain]
 
-            # Calculate dates
             today = datetime.today()
-            start_date = (today + relativedelta(months=1)).replace(day=1)  # First day of next month
-            end_date = start_date + relativedelta(months=1) - relativedelta(days=1)  # 1-month duration
+            start_date = (today + relativedelta(months=1)).replace(day=1)
+            end_date = start_date + relativedelta(months=duration_months) - relativedelta(days=1)
             start_date_str = start_date.strftime('%d %B %Y')
             end_date_str = end_date.strftime('%d %B %Y')
 
-            # Email body
-            email_body = f"""
-Company Letterhead
+            if _smtp_credentials_missing():
+                logger.warning('SMTP email delivery skipped: EMAIL_HOST_USER or EMAIL_HOST_PASSWORD is not configured.')
+                messages.error(
+                    request,
+                    'Email delivery is currently unavailable because the mail server is not configured. '
+                    'Please contact FierceLeapTechnologies@gmail.com for assistance.',
+                )
+                return render(request, 'contact.html', {'form': form}, status=503)
 
-Welcome to the FierceLeap Technologies Internship Program.
+            email_body = _build_offer_email_body(
+                name, selected_domain, today, start_date_str, end_date_str, duration_months
+            )
+            pdf_bytes = _build_offer_pdf(
+                name, selected_domain, today, start_date_str, end_date_str, duration_months
+            )
 
-Date: {today.strftime('%d %B %Y')}
-
-🎉 Congratulations,  {name}! 🎉
-
-Dear {name},
-
-We are delighted to inform you that you have been selected for the {selected_domain['title']} position. 
-We were highly impressed by your qualifications and enthusiasm to learn during the selection process, and we are excited to welcome you to our team.
-
-Your internship will commence on {start_date_str} and will continue until {end_date_str}.
-This is an unpaid internship. 
-Your work will be conducted remotely.
-
-During your internship, your responsibilities will include {selected_domain['responsibilities']}.
-You will work under the supervision of FierceLeap Technologies, who will guide, mentor, and support you throughout your internship.
-
-Please note that this offer letter does not guarantee full-time employment with the company. 
-However, based on your performance, you may receive a pre-placement offer.
-
-If you have any questions, feel free to contact us at FierceLeapTechnologies@gmail.com.
-
-Sincerely,
-
-FierceLeap Technologies
-
-"""
-
-            # Generate PDF
-            buffer = BytesIO()
-            p = canvas.Canvas(buffer, pagesize=letter)
-
-            # Header: Add company logo
-            logo_path = "tezoraa.jpg"  # Replace with the actual path to your logo
-            try:
-                p.drawImage(logo_path, inch, 10.5 * inch, width=2 * inch, height=1 * inch)
-            except Exception:
-                p.setFont("Helvetica-Bold", 14)
-                p.drawString(inch, 10.5 * inch, "FierceLeap Technologies")
-
-            # Title
-            p.setFont("Helvetica-Bold", 16)
-            p.drawString(2.5 * inch, 10.25 * inch, "INTERNSHIP OFFER LETTER")
-
-            # Main content
-            p.setFont("Helvetica", 10)
-            y_position = 9.75 * inch
-            content_lines = [
-                f"Date: {today.strftime('%d/%m/%Y')} | ID: CS{today.strftime('%y%m%d')}{name[:2].upper()}",
-                "",
-                f"Dear {name},",
-                "",
-                f"We are excited to extend an offer for the position of {selected_domain['title']} at FierceLeap Technologies. "
-                "This internship is designed to provide you with an enriching and transformative experience that will help you "
-                "develop practical skills, build professional relationships, and advance your career aspirations.",
-                "",
-                f"The internship will begin on {start_date_str} and conclude on {end_date_str}, spanning a duration of one month.",
-                "",
-                "Key Responsibilities:",
-                f"{selected_domain['responsibilities']}",
-                "",
-                "Throughout your internship, you will work closely with experienced mentors and team members who will guide you in "
-                "navigating the challenges and seizing the opportunities presented by your role. We aim to create an environment that fosters "
-                "collaboration, innovation, and continuous learning.",
-                "",
-                "Please note that this is an unpaid internship, and your work will be conducted remotely. It is essential that you have a laptop "
-                "available for your daily tasks during the internship period.",
-                "",
-                "This offer letter does not guarantee full-time employment with FierceLeap Technologies; however, exceptional performance during your "
-                "internship may result in a pre-placement offer for a future role within our organization.",
-                "",
-                "We are delighted to have you on board and are confident that you will make the most of this opportunity.",
-                "",
-                "Warm regards,",
-                "",
-                "FierceLeap Technologies",
-            ]
-
-            for line in content_lines:
-                p.drawString(inch, y_position, line.strip())
-                y_position -= 0.3 * inch
-
-            # Footer: Add branding image
-            footer_image_path = "footer_image.jpg"  # Replace with the actual path to your footer image
-            try:
-                p.drawImage(footer_image_path, inch, 0.5 * inch, width=5.5 * inch, height=1.5 * inch)
-            except Exception:
-                p.setFont("Helvetica", 10)
-                p.drawString(inch, 0.5 * inch, "FierceLeap Technologies - Shaping Future Leaders")
-
-            # Finalize PDF
-            p.showPage()
-            p.save()
-            buffer.seek(0)
-
-            # Send Email
             mail = EmailMessage(
-                subject="Internship Offer Letter",
+                subject='Internship Offer Letter - FierceLeap Technologies',
                 body=email_body,
-                from_email="your_email@gmail.com",
+                from_email=settings.DEFAULT_FROM_EMAIL,
                 to=[email],
             )
-            mail.attach("InternshipOfferLetter.pdf", buffer.getvalue(), "application/pdf")
-            mail.send()
+            mail.attach('InternshipOfferLetter.pdf', pdf_bytes, 'application/pdf')
 
-            return HttpResponse("Thank you! Your internship offer letter has been sent.")
+            try:
+                mail.send()
+            except (smtplib.SMTPException, OSError):
+                logger.exception('Failed to send internship offer letter email to %s', email)
+                messages.error(
+                    request,
+                    'We could not send your internship offer letter right now due to a mail server error. '
+                    'Please try again later or email FierceLeapTechnologies@gmail.com.',
+                )
+                return render(request, 'contact.html', {'form': form}, status=502)
+
+            messages.success(
+                request,
+                f'Thank you, {name}! Your internship offer letter has been sent to {email}.',
+            )
+            return render(request, 'contact.html', {'form': ContactForm()})
     else:
         form = ContactForm()
 
