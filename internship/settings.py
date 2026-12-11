@@ -20,11 +20,11 @@ DEBUG = os.environ.get(
     'False' if IS_VERCEL else 'True',
 ).lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.vercel.app']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.vercel.app', "dripform.vercel.app"]
 if extra_hosts := os.environ.get('DJANGO_ALLOWED_HOSTS', ''):
     ALLOWED_HOSTS.extend(h.strip() for h in extra_hosts.split(',') if h.strip())
 
-CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app' , "https://dripform.vercel.app"]
 if extra_origins := os.environ.get('CSRF_TRUSTED_ORIGINS', ''):
     CSRF_TRUSTED_ORIGINS.extend(o.strip() for o in extra_origins.split(',') if o.strip())
 
